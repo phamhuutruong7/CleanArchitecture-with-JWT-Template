@@ -1,0 +1,6 @@
+﻿global using CleanArchitecture_DatabaseConnection.Domain.Common;
+global using CleanArchitecture_DatabaseConnection.Domain.Entities;
+global using CleanArchitecture_DatabaseConnection.Domain.Enums;
+global using CleanArchitecture_DatabaseConnection.Domain.Events;
+global using CleanArchitecture_DatabaseConnection.Domain.Exceptions;
+global using CleanArchitecture_DatabaseConnection.Domain.ValueObjects;
