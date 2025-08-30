@@ -26,6 +26,8 @@ public static class DependencyInjection
             options.UseSqlServer(connectionString).AddAsyncSeeding(sp);
         });
 
+        builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+            .AddEntityFrameworkStores<ApplicationDbContext>();
 
         builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
 
