@@ -12,4 +12,15 @@ public interface IIdentityService
     Task<(Result Result, string UserId)> CreateUserAsync(string userName, string password);
 
     Task<Result> DeleteUserAsync(string userId);
+
+    // New methods for JWT authentication
+    Task<(Result Result, UserDto? User)> CreateUserWithDetailsAsync(CreateUserRequest request);
+    
+    Task<(Result Result, UserDto? User)> AuthenticateUserAsync(AuthenticateUserRequest request);
+    
+    Task<UserDto?> GetUserByIdAsync(string userId);
+    
+    Task<Result> UpdateUserRefreshTokenAsync(string userId, string refreshToken, DateTime expiryTime);
+    
+    Task<UserDto?> GetUserByRefreshTokenAsync(string refreshToken);
 }

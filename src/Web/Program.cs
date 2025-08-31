@@ -11,19 +11,7 @@ builder.AddApplicationServices();
 builder.AddInfrastructureServices();
 builder.AddWebServices();
 
-builder.Services.AddIdentity<ApplicationUser, IdentityRole>(opt =>
-{
-    opt.Password.RequireDigit = true;
-    opt.Password.RequireLowercase = true;
-    opt.Password.RequireUppercase = true;
-    opt.Password.RequireNonAlphanumeric = false;
-    opt.Password.RequiredLength = 6;
-    opt.User.RequireUniqueEmail = true;
-    opt.SignIn.RequireConfirmedEmail = false;
-})
-    .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddDefaultTokenProviders();
-
+// JWT Configuration (moved from DependencyInjection to keep Program.cs clean)
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 builder.Services.AddAuthentication(opt =>
     {
@@ -48,7 +36,6 @@ builder.Services.AddAuthentication(opt =>
             IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(securityKey))
         };
     });
-
 
 var app = builder.Build();
 
@@ -76,7 +63,6 @@ app.UseSwaggerUi(settings =>
     settings.Path = "/api";
     settings.DocumentPath = "/api/specification.json";
 });
-
 
 app.UseExceptionHandler(options => { });
 

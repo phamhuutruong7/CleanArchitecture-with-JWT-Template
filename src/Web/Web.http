@@ -4,8 +4,43 @@
 @Email=administrator@localhost
 @Password=Administrator1!
 @BearerToken=<YourToken>
+@RefreshToken=<YourRefreshToken>
 
-# POST Users Register
+# POST Users Register (JWT - Custom Implementation)
+POST {{Web_HostAddress}}/api/Users/jwt/register
+Content-Type: application/json
+
+{
+  "email": "{{Email}}",
+  "password": "{{Password}}",
+  "firstName": "Admin",
+  "lastName": "User"
+}
+
+###
+
+# POST Users Login (JWT - Custom Implementation)
+POST {{Web_HostAddress}}/api/Users/jwt/login
+Content-Type: application/json
+
+{
+  "email": "{{Email}}",
+  "password": "{{Password}}"
+}
+
+###
+
+# POST Users Refresh Token (JWT - Custom Implementation)
+POST {{Web_HostAddress}}/api/Users/jwt/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{RefreshToken}}"
+}
+
+###
+
+# POST Users Register (Built-in Identity)
 POST {{Web_HostAddress}}/api/Users/Register
 Content-Type: application/json
 
@@ -16,24 +51,13 @@ Content-Type: application/json
 
 ###
 
-# POST Users Login
+# POST Users Login (Built-in Identity)
 POST {{Web_HostAddress}}/api/Users/Login
 Content-Type: application/json
 
 {
   "email": "{{Email}}",
   "password": "{{Password}}"
-}
-
-###
-
-# POST Users Refresh
-POST {{Web_HostAddress}}/api/Users/Refresh
-Authorization: Bearer {{BearerToken}}
-Content-Type: application/json
-
-{
-  "refreshToken": ""
 }
 
 ###

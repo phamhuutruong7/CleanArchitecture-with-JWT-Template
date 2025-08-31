@@ -8,15 +8,18 @@ namespace CleanArchitecture_DatabaseConnection.Infrastructure.Identity;
 public class IdentityService : IIdentityService
 {
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IUserClaimsPrincipalFactory<ApplicationUser> _userClaimsPrincipalFactory;
     private readonly IAuthorizationService _authorizationService;
 
     public IdentityService(
         UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager,
         IUserClaimsPrincipalFactory<ApplicationUser> userClaimsPrincipalFactory,
         IAuthorizationService authorizationService)
     {
         _userManager = userManager;
+        _signInManager = signInManager;
         _userClaimsPrincipalFactory = userClaimsPrincipalFactory;
         _authorizationService = authorizationService;
     }
@@ -39,6 +42,81 @@ public class IdentityService : IIdentityService
         var result = await _userManager.CreateAsync(user, password);
 
         return (result.ToApplicationResult(), user.Id);
+    }
+
+    public async Task<(Result Result, UserDto? User)> CreateUserWithDetailsAsync(CreateUserRequest request)
+    {
+        var existingUser = await _userManager.FindByEmailAsync(request.Email);
+        if (existingUser != null)
+        {
+            return (Result.Failure(["User with this email already exists"]), null);
+        }
+
+        var user = new ApplicationUser
+        {
+            UserName = request.Email,
+            Email = request.Email,
+            FirstName = request.FirstName,
+            LastName = request.LastName,
+            EmailConfirmed = true
+        };
+
+        var result = await _userManager.CreateAsync(user, request.Password);
+        if (!result.Succeeded)
+        {
+            return (result.ToApplicationResult(), null);
+        }
+
+        var userDto = MapToUserDto(user);
+        return (Result.Success(), userDto);
+    }
+
+    public async Task<(Result Result, UserDto? User)> AuthenticateUserAsync(AuthenticateUserRequest request)
+    {
+        var user = await _userManager.FindByEmailAsync(request.Email);
+        if (user == null)
+        {
+            return (Result.Failure(["Invalid credentials"]), null);
+        }
+
+        var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
+        if (!result.Succeeded)
+        {
+            return (Result.Failure(["Invalid credentials"]), null);
+        }
+
+        var userDto = MapToUserDto(user);
+        return (Result.Success(), userDto);
+    }
+
+    public async Task<UserDto?> GetUserByIdAsync(string userId)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+
+        return user != null ? MapToUserDto(user) : null;
+    }
+
+    public async Task<Result> UpdateUserRefreshTokenAsync(string userId, string refreshToken, DateTime expiryTime)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null)
+        {
+            return Result.Failure(["User not found"]);
+        }
+
+        user.RefreshToken = refreshToken;
+        user.RefreshTokenExpiryTime = expiryTime;
+
+        var result = await _userManager.UpdateAsync(user);
+        return result.ToApplicationResult();
+    }
+
+    public async Task<UserDto?> GetUserByRefreshTokenAsync(string refreshToken)
+    {
+        var user = await _userManager.Users
+            .FirstOrDefaultAsync(u => u.RefreshToken == refreshToken && u.RefreshTokenExpiryTime > DateTime.UtcNow);
+        
+        return user != null ? MapToUserDto(user) : null;
     }
 
     public async Task<bool> IsInRoleAsync(string userId, string role)
@@ -76,5 +154,17 @@ public class IdentityService : IIdentityService
         var result = await _userManager.DeleteAsync(user);
 
         return result.ToApplicationResult();
+    }
+
+    private static UserDto MapToUserDto(ApplicationUser user)
+    {
+        return new UserDto
+        {
+            Id = user.Id,
+            Email = user.Email ?? string.Empty,
+            UserName = user.UserName ?? string.Empty,
+            FirstName = user.FirstName,
+            LastName = user.LastName
+        };
     }
 }

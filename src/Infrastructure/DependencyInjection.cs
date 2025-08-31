@@ -1,8 +1,10 @@
 ﻿using CleanArchitecture_DatabaseConnection.Application.Common.Interfaces;
+using CleanArchitecture_DatabaseConnection.Application.Common.Models;
 using CleanArchitecture_DatabaseConnection.Domain.Constants;
 using CleanArchitecture_DatabaseConnection.Infrastructure.Data;
 using CleanArchitecture_DatabaseConnection.Infrastructure.Data.Interceptors;
 using CleanArchitecture_DatabaseConnection.Infrastructure.Identity;
+using CleanArchitecture_DatabaseConnection.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -46,6 +48,12 @@ public static class DependencyInjection
 
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddTransient<IIdentityService, IdentityService>();
+
+        // Configure JWT Settings
+        builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
+        
+        // Register JWT Service
+        builder.Services.AddScoped<IJwtService, JwtService>();
 
         builder.Services.AddAuthorization(options =>
             options.AddPolicy(Policies.CanPurge, policy => policy.RequireRole(Roles.Administrator)));
