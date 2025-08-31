@@ -5,6 +5,7 @@
 @Password=Administrator1!
 @BearerToken=<YourToken>
 @RefreshToken=<YourRefreshToken>
+@UserId=<UserIdFromDatabase>
 
 # POST Users Register (JWT - Custom Implementation)
 POST {{Web_HostAddress}}/api/Users/jwt/register
@@ -58,6 +59,50 @@ Content-Type: application/json
 {
   "email": "{{Email}}",
   "password": "{{Password}}"
+}
+
+###
+
+# Role Management Endpoints
+
+# GET All Roles (Admin/Owner only)
+GET {{Web_HostAddress}}/api/Roles
+Authorization: Bearer {{BearerToken}}
+
+###
+
+# GET User Roles (Manager/Admin/Owner only)
+GET {{Web_HostAddress}}/api/Roles/user/{{UserId}}
+Authorization: Bearer {{BearerToken}}
+
+###
+
+# GET All Users with Roles (Manager/Admin/Owner only)
+GET {{Web_HostAddress}}/api/Roles/users
+Authorization: Bearer {{BearerToken}}
+
+###
+
+# POST Assign Roles to User (Admin/Owner only)
+POST {{Web_HostAddress}}/api/Roles/assign
+Authorization: Bearer {{BearerToken}}
+Content-Type: application/json
+
+{
+  "userId": "{{UserId}}",
+  "roles": ["Manager", "Moderator"]
+}
+
+###
+
+# POST Remove Roles from User (Admin/Owner only)
+POST {{Web_HostAddress}}/api/Roles/remove
+Authorization: Bearer {{BearerToken}}
+Content-Type: application/json
+
+{
+  "userId": "{{UserId}}",
+  "roles": ["Moderator"]
 }
 
 ###

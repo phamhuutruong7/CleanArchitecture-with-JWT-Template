@@ -54,6 +54,9 @@ public static class DependencyInjection
         
         // Register JWT Service
         builder.Services.AddScoped<IJwtService, JwtService>();
+        
+        // Register Role Service
+        builder.Services.AddScoped<IRoleService, RoleService>();
 
         builder.Services.AddAuthorization(options =>
             options.AddPolicy(Policies.CanPurge, policy => policy.RequireRole(Roles.Administrator)));

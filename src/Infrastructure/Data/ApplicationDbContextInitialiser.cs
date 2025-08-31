@@ -73,28 +73,87 @@ public class ApplicationDbContextInitialiser
 
     public async Task TrySeedAsync()
     {
-        // Default roles
-        var administratorRole = new IdentityRole(Roles.Administrator);
+        // Seed all roles
+        await SeedRolesAsync();
+        
+        // Seed default users
+        await SeedUsersAsync();
 
-        if (_roleManager.Roles.All(r => r.Name != administratorRole.Name))
+        // Seed default data
+        await SeedDefaultDataAsync();
+    }
+
+    private async Task SeedRolesAsync()
+    {
+        // Create all roles defined in the Roles constants
+        foreach (var roleName in Roles.All)
         {
-            await _roleManager.CreateAsync(administratorRole);
+            if (!await _roleManager.RoleExistsAsync(roleName))
+            {
+                var role = new IdentityRole(roleName);
+                await _roleManager.CreateAsync(role);
+                _logger.LogInformation("Created role: {RoleName}", roleName);
+            }
         }
+    }
 
-        // Default users
-        var administrator = new ApplicationUser { UserName = "administrator@localhost", Email = "administrator@localhost" };
+    private async Task SeedUsersAsync()
+    {
+        // Create default Administrator
+        var administrator = new ApplicationUser 
+        { 
+            UserName = "administrator@localhost", 
+            Email = "administrator@localhost",
+            FirstName = "System",
+            LastName = "Administrator",
+            EmailConfirmed = true
+        };
 
         if (_userManager.Users.All(u => u.UserName != administrator.UserName))
         {
             await _userManager.CreateAsync(administrator, "Administrator1!");
-            if (!string.IsNullOrWhiteSpace(administratorRole.Name))
-            {
-                await _userManager.AddToRolesAsync(administrator, new[] { administratorRole.Name });
-            }
+            await _userManager.AddToRoleAsync(administrator, Roles.Administrator);
+            _logger.LogInformation("Created default administrator user");
         }
 
-        // Default data
-        // Seed, if necessary
+        // Create default Owner (super admin)
+        var owner = new ApplicationUser 
+        { 
+            UserName = "owner@localhost", 
+            Email = "owner@localhost",
+            FirstName = "System",
+            LastName = "Owner",
+            EmailConfirmed = true
+        };
+
+        if (_userManager.Users.All(u => u.UserName != owner.UserName))
+        {
+            await _userManager.CreateAsync(owner, "Owner1!");
+            await _userManager.AddToRoleAsync(owner, Roles.Owner);
+            _logger.LogInformation("Created default owner user");
+        }
+
+        // Create a sample manager user
+        var manager = new ApplicationUser 
+        { 
+            UserName = "manager@localhost", 
+            Email = "manager@localhost",
+            FirstName = "Sample",
+            LastName = "Manager",
+            EmailConfirmed = true
+        };
+
+        if (_userManager.Users.All(u => u.UserName != manager.UserName))
+        {
+            await _userManager.CreateAsync(manager, "Manager1!");
+            await _userManager.AddToRoleAsync(manager, Roles.Manager);
+            _logger.LogInformation("Created default manager user");
+        }
+    }
+
+    private async Task SeedDefaultDataAsync()
+    {
+        // Default todo list data
         if (!_context.TodoLists.Any())
         {
             _context.TodoLists.Add(new TodoList
@@ -110,6 +169,7 @@ public class ApplicationDbContextInitialiser
             });
 
             await _context.SaveChangesAsync();
+            _logger.LogInformation("Seeded default todo list data");
         }
     }
 }
