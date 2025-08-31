@@ -13,11 +13,13 @@ public class JwtService : IJwtService
 {
     private readonly JwtSettings _jwtSettings;
     private readonly IIdentityService _identityService;
+    private readonly IRoleService _roleService;
 
-    public JwtService(IOptions<JwtSettings> jwtSettings, IIdentityService identityService)
+    public JwtService(IOptions<JwtSettings> jwtSettings, IIdentityService identityService, IRoleService roleService)
     {
         _jwtSettings = jwtSettings.Value;
         _identityService = identityService;
+        _roleService = roleService;
     }
 
     public string GenerateToken(UserDto user)
@@ -35,9 +37,9 @@ public class JwtService : IJwtService
             new(JwtRegisteredClaimNames.Email, user.Email)
         };
 
-        // Add user roles to claims (you can extend this later)
-        // var userRoles = await _identityService.GetUserRolesAsync(user.Id);
-        // claims.AddRange(userRoles.Select(role => new Claim(ClaimTypes.Role, role)));
+        // Add user roles to claims
+        var userRoles = Task.Run(async () => await _roleService.GetUserRolesAsync(user.Id)).Result;
+        claims.AddRange(userRoles.Select(role => new Claim(ClaimTypes.Role, role)));
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {

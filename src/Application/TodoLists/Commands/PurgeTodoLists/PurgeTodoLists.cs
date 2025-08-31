@@ -3,7 +3,7 @@ using CleanArchitecture_DatabaseConnection.Application.Common.Security;
 using CleanArchitecture_DatabaseConnection.Domain.Constants;
 
 namespace CleanArchitecture_DatabaseConnection.Application.TodoLists.Commands.PurgeTodoLists;
-[Authorize(Roles = Roles.Administrator)]
+[Authorize(Roles = Domain.Constants.Roles.Administrator)]
 [Authorize(Policy = Policies.CanPurge)]
 public record PurgeTodoListsCommand : IRequest;
 

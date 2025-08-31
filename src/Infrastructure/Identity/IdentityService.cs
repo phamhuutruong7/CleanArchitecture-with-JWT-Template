@@ -40,6 +40,12 @@ public class IdentityService : IIdentityService
         };
 
         var result = await _userManager.CreateAsync(user, password);
+        
+        // Assign default User role to new users
+        if (result.Succeeded)
+        {
+            await _userManager.AddToRoleAsync(user, CleanArchitecture_DatabaseConnection.Domain.Constants.Roles.User);
+        }
 
         return (result.ToApplicationResult(), user.Id);
     }
@@ -66,6 +72,9 @@ public class IdentityService : IIdentityService
         {
             return (result.ToApplicationResult(), null);
         }
+
+        // Assign default User role to new users
+        await _userManager.AddToRoleAsync(user, CleanArchitecture_DatabaseConnection.Domain.Constants.Roles.User);
 
         var userDto = MapToUserDto(user);
         return (Result.Success(), userDto);
